@@ -38,7 +38,7 @@ export const FOTOS = {
 export const PLANES = [
   {
     nombre: "Prueba",
-    precio: "Gratis",
+    usd: 0,
     periodo: "30 días",
     nota: "Todo lo de Barbería, sin tarjeta.",
     incluye: [
@@ -51,8 +51,8 @@ export const PLANES = [
   },
   {
     nombre: "Fila",
-    precio: "L 390",
-    periodo: "al mes",
+    usd: 12.99,
+    periodo: "USD al mes",
     nota: "Para que nadie se vaya por no saber cuánto falta.",
     incluye: [
       "Fila en línea desde un QR o un enlace, sin descargar nada",
@@ -66,8 +66,8 @@ export const PLANES = [
   },
   {
     nombre: "Barbería",
-    precio: "L 690",
-    periodo: "al mes",
+    usd: 29.99,
+    periodo: "USD al mes",
     nota: "La fila y los números del negocio.",
     destacado: true,
     incluye: [
@@ -80,6 +80,71 @@ export const PLANES = [
     foto: FOTOS.sombrero,
   },
 ] as const;
+
+/** Precio en USD como se muestra: "$12.99", o "Gratis" si es 0. */
+export const precioUsd = (usd: number) => (usd === 0 ? "Gratis" : `$${usd.toFixed(2)}`);
+
+// Aproximado en la moneda del visitante. Se cobra en USD; esto solo orienta. Las tasas son fijas
+// (cuánto vale 1 USD) y hay que revisarlas cada tanto. El país sale de la zona horaria del
+// navegador, sin pedir permisos ni llamar a otro servicio. Quien usa USD (El Salvador, Panamá,
+// Ecuador, Estados Unidos) o no está en la lista ve solo el precio en USD.
+export const MONEDAS: Record<string, { idioma: string; simbolo: string; tasa: number; nombre: string }> = {
+  HN: { idioma: "es-HN", simbolo: "L", tasa: 26.3, nombre: "lempiras" },
+  GT: { idioma: "es-GT", simbolo: "Q", tasa: 7.7, nombre: "quetzales" },
+  NI: { idioma: "es-NI", simbolo: "C$", tasa: 36.8, nombre: "córdobas" },
+  CR: { idioma: "es-CR", simbolo: "₡", tasa: 505, nombre: "colones" },
+  MX: { idioma: "es-MX", simbolo: "MX$", tasa: 18.5, nombre: "pesos mexicanos" },
+  DO: { idioma: "es-DO", simbolo: "RD$", tasa: 62, nombre: "pesos dominicanos" },
+  CO: { idioma: "es-CO", simbolo: "COL$", tasa: 4000, nombre: "pesos colombianos" },
+  PE: { idioma: "es-PE", simbolo: "S/", tasa: 3.75, nombre: "soles" },
+  CL: { idioma: "es-CL", simbolo: "CLP$", tasa: 940, nombre: "pesos chilenos" },
+};
+
+// Zona horaria del navegador → país, solo para los países de MONEDAS.
+export const ZONAS: Record<string, string> = {
+  "America/Tegucigalpa": "HN",
+  "America/Guatemala": "GT",
+  "America/Managua": "NI",
+  "America/Costa_Rica": "CR",
+  "America/Mexico_City": "MX",
+  "America/Monterrey": "MX",
+  "America/Merida": "MX",
+  "America/Cancun": "MX",
+  "America/Chihuahua": "MX",
+  "America/Ciudad_Juarez": "MX",
+  "America/Hermosillo": "MX",
+  "America/Mazatlan": "MX",
+  "America/Tijuana": "MX",
+  "America/Bahia_Banderas": "MX",
+  "America/Matamoros": "MX",
+  "America/Ojinaga": "MX",
+  "America/Santo_Domingo": "DO",
+  "America/Bogota": "CO",
+  "America/Lima": "PE",
+  "America/Santiago": "CL",
+  "America/Punta_Arenas": "CL",
+};
+
+/** Monto local redondeado hacia arriba a un número limpio, para no prometer de menos. */
+export function aproximado(usd: number, tasa: number) {
+  const monto = usd * tasa;
+  const paso = monto >= 10000 ? 1000 : monto >= 1000 ? 50 : monto >= 100 ? 10 : 1;
+  return Math.ceil(monto / paso) * paso;
+}
+
+/** "L 790", "MX$ 560", con separador de miles. */
+export const montoLocal = (moneda: { idioma: string; simbolo: string }, monto: number) =>
+  `${moneda.simbolo} ${new Intl.NumberFormat(moneda.idioma, { maximumFractionDigits: 0, useGrouping: "always" }).format(monto)}`;
+
+/** País del visitante según su zona horaria, o null. Solo en el navegador. */
+export function monedaDelVisitante() {
+  try {
+    const pais = ZONAS[Intl.DateTimeFormat().resolvedOptions().timeZone];
+    return pais ? MONEDAS[pais] : null;
+  } catch {
+    return null;
+  }
+}
 
 // App de NextCut en producción (fila, panel y aviso de privacidad de los clientes).
 export const APP = "https://nextcut-produccion.gustavoapz07.workers.dev";

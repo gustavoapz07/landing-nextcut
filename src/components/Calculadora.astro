@@ -1,4 +1,9 @@
 ---
+import { aproximado, MONEDAS, montoLocal, PLANES, precioUsd } from "../lib/sitio";
+
+// La calculadora va en lempiras, así que el plan se muestra también en lempiras.
+const barberia = PLANES.find((p) => p.nombre === "Barbería")!;
+
 // Cuenta con los números del dueño: no afirma cuántos se van, le pide que lo ponga él.
 const campos = [
   { id: "c-ida", etiqueta: "Clientes que se van sin cortarse, en un día de fila", min: 1, max: 15, valor: 3, prefijo: "", sufijo: "" },
@@ -55,7 +60,8 @@ const campos = [
           <span id="c-total">L 3,900</span>
         </p>
         <p class="mt-2 text-sm text-hueso/60">
-          <span id="c-cortes">26</span> cortes. El plan Barbería cuesta L 690.
+          <span id="c-cortes">26</span> cortes. El plan Barbería cuesta {precioUsd(barberia.usd)} USD, unos{" "}
+          {montoLocal(MONEDAS.HN, aproximado(barberia.usd, MONEDAS.HN.tasa))}.
         </p>
       </div>
     </form>

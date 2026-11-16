@@ -1,5 +1,5 @@
 ---
-import { enlaceWhatsApp, foto, PLANES } from "../lib/sitio";
+import { enlaceWhatsApp, foto, PLANES, precioUsd } from "../lib/sitio";
 
 const diferencias = [
   ["Cobran por cada barbero", "Un precio por barbería, con los barberos que tengas"],
@@ -18,7 +18,7 @@ const diferencias = [
           id="titulo-precios"
           class="mt-3 font-display text-[clamp(3.2rem,8vw,6.5rem)] leading-[0.92] font-extrabold uppercase"
         >
-          Menos que<br /><span class="font-light">cinco cortes</span>
+          Menos que<br /><span class="font-light">seis cortes</span>
         </h2>
         <p class="mt-4 max-w-md text-lg text-tenue">
           Mes a mes, por barbería. Empiezas con 30 días gratis y decides después.
@@ -78,9 +78,10 @@ const diferencias = [
                 </div>
                 <p class="mt-2 text-hueso/75">{plan.nota}</p>
                 <p class="mt-8 font-display text-6xl leading-none font-extrabold whitespace-nowrap">
-                  {plan.precio}
+                  {precioUsd(plan.usd)}
                   <span class="ml-2 text-xl font-light text-hueso/75">{plan.periodo}</span>
                 </p>
+                {plan.usd > 0 && <p data-local-usd={plan.usd} class="mt-2 hidden text-sm text-hueso/75" />}
               </div>
               <div class="flex flex-col justify-between gap-6 sm:text-right">
                 <ul class="space-y-1.5 text-hueso/85">
@@ -102,3 +103,17 @@ const diferencias = [
     </ul>
   </div>
 </section>
+
+<script>
+  import { aproximado, monedaDelVisitante, montoLocal } from "../lib/sitio";
+
+  // Debajo del precio en USD, cuánto es más o menos en la moneda del visitante.
+  const local = monedaDelVisitante();
+  if (local) {
+    document.querySelectorAll<HTMLElement>("[data-local-usd]").forEach((p) => {
+      const monto = aproximado(Number(p.dataset.localUsd), local.tasa);
+      p.textContent = `Unos ${montoLocal(local, monto)} al mes en ${local.nombre}`;
+      p.classList.remove("hidden");
+    });
+  }
+</script>
