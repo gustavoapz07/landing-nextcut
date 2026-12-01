@@ -473,7 +473,18 @@ const delante = boletos.slice(1, TU_INICIAL - EN_SILLA);
   }
   @media (min-width: 64rem) {
     .hero {
+      --boleto: clamp(9rem, min(13.5vw, 25svh), 15rem);
+      --piso: calc(var(--boleto) * 0.72 + min(5.6vw, 8svh));
       min-height: max(100svh, 40rem);
+    }
+    .hero .titular {
+      font-size: min(clamp(3.1rem, 6vw, 6.4rem), 9.6svh);
+    }
+    /* En pantallas bajas (laptops) el titular cabe en dos líneas y toda la tira se ve. */
+    @media (max-height: 53.75rem) {
+      .hero .titular {
+        font-size: min(clamp(3.1rem, 6vw, 4.6rem), 11.5svh);
+      }
     }
     .hero .escena {
       position: absolute;
