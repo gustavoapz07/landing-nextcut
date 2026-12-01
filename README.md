@@ -4,7 +4,7 @@ Página de venta de [NextCut](../NextCut), la fila virtual para barberías. Vive
 
 - **Stack:** Astro 7 + Tailwind 4, salida estática. Sin React. El movimiento (pantalla de carga, hero, fila fijada con el scroll, TV en vivo, scroll suave) está en `src/scripts/animaciones.ts` con GSAP + ScrollTrigger y Lenis. Con «reducir movimiento» no se anima nada.
 - **Identidad:** la de la app (ADR-018): monocromo con ladrillo y marino, Big Shoulders Display y Bricolage Grotesque, logo del boleto.
-- **Hero:** silla de barbero generada en Magnific y recortada (`public/img/silla.webp`); prompt y créditos en `fuente/Prompts_imagenes.md`.
+- **Hero:** la tira de boletos avanza hacia la silla y el celular muestra el turno en vivo (la pantalla de `Turno.tsx` de la app). Datos de ejemplo en `src/lib/hero.ts`; movimiento en `filaHero()`, con botón de pausa. La silla se generó en Magnific (`public/img/silla.webp`); prompt y créditos en `fuente/Prompts_imagenes.md`.
 - **Fotos:** Unsplash, servidas desde su CDN (`foto()` en `src/lib/sitio.ts`).
 - **Publicación:** Cloudflare Pages, proyecto `landing-nextcut`, conectado a este repo de GitHub. Cada push a `main` se compila con `npm run build` (Node 24, por `.node-version`) y publica `dist/`. Los push a otras ramas dan una vista previa.
 
@@ -24,7 +24,7 @@ npm run build    # sale en dist/
 
 ## Secciones
 
-1. Hero: la silla recortada, el boleto encendido y «NEXT», con el turno y el aviso en la esquina.
+1. Hero: titular y oferta, el turno en vivo en el celular, la silla y la tira de boletos que avanza.
 2. El problema: el «ahorita vuelvo» del sábado, con la fila fijada que avanza con el scroll.
 3. Cómo funciona: tres pasos con pantallas de ejemplo.
 4. Del otro lado del mostrador: barbero, dueño y TV.

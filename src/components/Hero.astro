@@ -1,122 +1,497 @@
 ---
-import Marca from "./Marca.astro";
+// El hero es la respuesta a «¿cuánto falta?»: la tira de boletos avanza hacia la silla y el celular
+// del cliente cambia con cada llamada. La pantalla copia la del turno de la app
+// (app/src/features/fila/Turno.tsx en el repo de NextCut). El HTML trae un estado completo, así se
+// ve bien sin JavaScript o con «reducir movimiento»; lo mueve filaHero() en src/scripts/animaciones.ts.
 import { enlaceWhatsApp } from "../lib/sitio";
+import { EN_SILLA, ESTIMADO, TU_INICIAL, turnoHero } from "../lib/hero";
+
+const boletos = Array.from({ length: 11 }, (_, i) => turnoHero(EN_SILLA + i));
+const tu = turnoHero(TU_INICIAL);
+const delante = boletos.slice(1, TU_INICIAL - EN_SILLA);
 ---
 
-<!-- Hero de producto: la silla recortada al centro, el boleto encendido detrás y «NEXT» gigante delante.
-     Todo entra en una pantalla. Las animaciones (entrada y parallax) las maneja src/scripts/animaciones.ts. -->
 <section
   id="hero"
   data-tema="oscuro"
-  class="relative isolate flex h-svh min-h-[38rem] flex-col overflow-hidden bg-noche text-hueso"
+  class="hero relative isolate flex min-h-svh flex-col overflow-hidden bg-noche text-hueso"
   aria-labelledby="titulo-hero"
 >
-  <!-- Luz de fondo -->
-  <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
-    <div
-      class="absolute top-[18%] left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-ladrillo/25 blur-[120px] max-sm:size-[28rem]"
-    ></div>
-    <div class="absolute -bottom-40 left-[15%] size-[30rem] rounded-full bg-marino/40 blur-[120px]"></div>
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(0_0_0/0.55))]"></div>
-  </div>
+  <div aria-hidden="true" class="luz pointer-events-none absolute inset-0 -z-10"></div>
 
-  <!-- El boleto encendido detrás de la silla -->
   <div
-    data-hero="boleto"
-    aria-hidden="true"
-    class="pointer-events-none absolute top-[11%] left-1/2 -z-10 w-[min(24rem,64vw)] -translate-x-1/2 text-hueso drop-shadow-[0_0_40px_rgb(244_243_240/0.35)] max-sm:top-[39%] max-sm:w-[54vw]"
+    class="relative z-30 mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:pt-20 lg:pb-[var(--piso)]"
   >
-    <Marca soloBoleto class="h-auto w-full opacity-90" />
-  </div>
-
-  <!-- La silla -->
-  <img
-    data-hero="silla"
-    src="/img/silla.webp"
-    alt="Silla de barbero clásica de cuero negro y cromo"
-    width="540"
-    height="802"
-    fetchpriority="high"
-    class="pointer-events-none absolute bottom-[3%] left-1/2 h-[min(70svh,48rem)] w-auto -translate-x-1/2 drop-shadow-[0_40px_60px_rgb(0_0_0/0.7)] max-sm:bottom-[15%] max-sm:h-[46svh]"
-  />
-
-  <!-- «NEXT» gigante delante de la silla -->
-  <p
-    data-hero="palabra"
-    aria-hidden="true"
-    class="pointer-events-none absolute inset-x-0 bottom-[2%] text-center font-display text-[clamp(6rem,21vw,20rem)] leading-[0.78] font-black tracking-tight text-hueso uppercase mix-blend-normal max-sm:bottom-[12%]"
-  >
-    {"Next".split("").map((l) => <span class="letra inline-block">{l}</span>)}
-  </p>
-
-  <!-- Textos a los lados -->
-  <div
-    class="relative mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 content-start gap-6 px-4 pt-24 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:content-center lg:pt-0 lg:pb-40"
-  >
-    <div data-hero="texto" class="max-w-xs">
-      <p class="inline-flex items-center gap-2 text-sm text-ladrillo-claro">
+    <div class="lg:max-w-[32rem] xl:max-w-[34rem]">
+      <p data-hero="texto" class="inline-flex items-center gap-2 text-sm text-ladrillo-claro">
         <span class="latido size-2 rounded-full bg-ladrillo-claro"></span> Fila virtual para barberías
       </p>
-      <h1
-        id="titulo-hero"
-        class="mt-3 font-display text-[clamp(1.9rem,2.6vw,2.5rem)] leading-[0.95] font-extrabold uppercase"
-      >
+      <h1 id="titulo-hero" data-hero="texto" class="titular mt-3 font-display font-extrabold uppercase">
         Que nadie se vaya <span class="block font-light text-ladrillo-claro">por no saber cuánto falta</span>
       </h1>
-      <a
-        href={enlaceWhatsApp()}
-        target="_blank"
-        rel="noopener"
-        class="mt-6 inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium ring-1 ring-hueso/60 transition hover:bg-hueso hover:text-tinta"
-      >
-        Prueba gratis 30 días <span aria-hidden="true">→</span>
-      </a>
-    </div>
-    <div class="hidden lg:block"></div>
-    <div data-hero="texto" class="hidden max-w-xs justify-self-end lg:block">
-      <p class="text-hueso/75">
+      <p data-hero="texto" class="mt-5 hidden max-w-md text-hueso/80 sm:block lg:text-lg">
         El cliente escanea el QR de la puerta, se anota sin descargar nada y ve en vivo cuántos tiene
         adelante. Tú ves quién espera, quién se fue y cuánto entró.
       </p>
-      <a href="#como-funciona" class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-ladrillo-claro hover:underline">
-        Mira cómo funciona <span aria-hidden="true">↓</span>
-      </a>
+      <p data-hero="texto" class="mt-3 text-hueso/80 sm:hidden">
+        Se anotan desde el QR de la puerta y ven en vivo cuánto les falta.
+      </p>
+      <div data-hero="texto" class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4 lg:mt-8">
+        <a href={enlaceWhatsApp()} target="_blank" rel="noopener" class="oferta group">
+          <span class="oferta-papel">
+            <span class="oferta-texto">Prueba gratis 30 días</span>
+            <span class="oferta-talon" aria-hidden="true"
+              ><span class="transition-transform group-hover:translate-x-1">→</span></span
+            >
+          </span>
+        </a>
+        <a
+          href="#como-funciona"
+          class="hidden min-h-11 items-center gap-2 font-medium text-hueso underline-offset-4 hover:underline sm:inline-flex"
+        >
+          Mira cómo funciona <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </div>
   </div>
 
-  <!-- Recortes en la esquina: el turno y el aviso -->
+  <!-- La escena: la silla al final de la fila y el turno en la mano del cliente -->
   <div
-    data-hero="recortes"
-    aria-hidden="true"
-    class="absolute right-4 bottom-6 hidden w-56 sm:right-6 md:block lg:right-[max(1.5rem,calc((100vw-72rem)/2))]"
+    class="escena"
+    data-hero="escena"
+    role="img"
+    aria-label="El celular de un cliente con su turno A-14 en vivo: va tercero en la fila de Óscar y le toca en 25 a 35 minutos. Detrás, la silla hacia la que avanza la fila."
   >
-    <div class="relative h-40">
-      <div class="absolute top-0 right-8 w-44 rotate-[-6deg] rounded-2xl bg-hueso p-3 text-tinta shadow-2xl ring-4 ring-noche">
-        <div class="flex items-center justify-between text-[0.65rem] text-tenue">
-          <span>Tu turno</span><span class="inline-flex items-center gap-1"><span class="latido size-1.5 rounded-full bg-ladrillo"></span>En vivo</span>
+    <img data-hero="silla" src="/img/silla.webp" alt="" width="540" height="802" class="silla" />
+    <div class="celular-caja" data-hero="celular" aria-hidden="true">
+      <div class="celular-entra" data-fh="celular">
+        <div class="celular">
+          <div class="pantalla">
+            <span class="isla"></span>
+            <div class="vista">
+              <div class="flex items-center justify-between text-[0.72em] text-tenue">
+                <span>Barbería La Navaja</span>
+                <span class="inline-flex items-center gap-[0.4em]"
+                  ><span class="latido size-[0.5em] rounded-full bg-poste-rojo"></span>En vivo</span
+                >
+              </div>
+              <p class="mt-[1.1em] text-[1.05em] font-medium" data-fh="saludo">Hola, {tu.corto}. Vas</p>
+              <div class="flex items-end">
+                <span class="inline-block overflow-hidden font-display text-[9.4em] leading-[0.92] font-black tabular-nums"
+                  ><span class="inline-block" data-fh="lugar">{delante.length + 1}</span></span
+                >
+                <span class="mb-[1.75em] ml-[0.06em] font-display text-[2.6em] leading-none font-black">º</span>
+                <span
+                  class="mb-[0.5em] ml-[0.3em] font-display text-[1.9em] leading-[0.9] font-extrabold whitespace-pre-line uppercase"
+                  data-fh="donde"
+                  set:text={"en la fila\nde Óscar"}
+                />
+              </div>
+              <div class="mt-[0.4em] flex h-[3em] items-center" data-fh="personas">
+                {delante.map((t) => <span class="persona">{t.inicial}</span>)}
+                <span class="persona persona-tu">TÚ</span>
+              </div>
+              <div class="mt-[1em] rounded-[1.3em] bg-tinta/[0.06] p-[1em] ring-1 ring-tinta/10">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-[0.78em] text-tenue">Te toca en</span>
+                  <span class="inline-block font-display text-[1.75em] leading-none font-extrabold tabular-nums" data-fh="tiempo"
+                    >{ESTIMADO[delante.length]}</span
+                  >
+                </div>
+                <div class="mt-[0.8em] h-[0.8em] overflow-hidden rounded-full bg-tinta/10">
+                  <div class="poste" data-fh="poste" style="width:30%"></div>
+                </div>
+              </div>
+              <div
+                class="mt-[0.9em] flex items-center justify-between rounded-[1.3em] bg-noche px-[1em] py-[0.8em] text-hueso"
+              >
+                <span class="text-[0.78em] text-hueso/75">Tu número</span>
+                <span class="font-display text-[2.6em] leading-none font-black" data-fh="numero">{tu.turno}</span>
+              </div>
+            </div>
+            <!-- Cuando lo llaman, la pantalla se llena de ladrillo, como en la app -->
+            <div class="llamada" data-fh="llamada">
+              <p class="text-[1.2em]">Turno <span data-fh="llamada-numero">{tu.turno}</span></p>
+              <p class="font-display text-[7.4em] leading-[0.82] font-black uppercase">Te<br />toca</p>
+              <p class="mt-[0.7em] font-display text-[1.9em] leading-none font-extrabold uppercase">Pasa con Óscar</p>
+            </div>
+          </div>
+          <div class="aviso" data-fh="aviso">
+            <p class="text-[0.72em] text-hueso/75">NextCut · ahora</p>
+            <p class="text-[1.05em] font-semibold">Ya casi te toca</p>
+            <p class="text-[0.82em] text-hueso/85">Ve saliendo para la barbería.</p>
+          </div>
         </div>
-        <p class="font-display text-4xl leading-none font-extrabold">A-14</p>
-        <p class="mt-1 text-[0.7rem]"><b>Faltan 2</b> · unos 25 min</p>
-      </div>
-      <div class="absolute right-0 bottom-0 w-48 rotate-[5deg] rounded-2xl bg-marino p-3 text-hueso shadow-2xl ring-4 ring-noche">
-        <p class="text-[0.65rem] text-hueso/70">NextCut · ahora</p>
-        <p class="text-sm font-semibold">Ya casi te toca</p>
-        <p class="text-[0.7rem] text-hueso/75">Ve saliendo para la barbería.</p>
       </div>
     </div>
   </div>
 
-  <!-- Indicador de scroll -->
-  <a
-    href="#problema"
-    data-hero="bajar"
-    class="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.3em] text-hueso/60 uppercase md:flex"
-  >
-    <span class="relative block h-10 w-px overflow-hidden bg-hueso/20"><span class="bajar absolute inset-x-0 top-0 h-1/2 bg-hueso"></span></span>
-  </a>
+  <!-- La tira de boletos: es la fila. La punta derecha está en la silla y se arranca al terminar. -->
+  <div class="tira-caja" data-hero="tira" aria-hidden="true">
+    <div class="tira-inclina">
+      <ol class="tira" data-fh="tira">
+        {
+          boletos.map((t, i) => (
+            <li class:list={["papel", t.n === TU_INICIAL && "papel-tu"]} data-n={t.n}>
+              <div class="papel-cuerpo">
+                <span class="papel-estado" data-estado>
+                  {i === 0 ? "En silla" : t.n === TU_INICIAL ? "Tu turno" : "En fila"}
+                </span>
+                <span class="papel-numero" data-numero>{t.turno}</span>
+                <span class="papel-nombre" data-nombre>{t.nombre}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
 
-  <!-- En celular, el texto de la derecha va abajo -->
-  <p class="absolute inset-x-4 bottom-4 text-sm text-hueso/70 sm:hidden">
-    Se anotan desde el QR de la puerta y ven en vivo cuánto les falta.
-  </p>
+  <button type="button" data-fh="pausa" hidden class="pausa" aria-label="Pausar la animación de la fila">
+    <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"
+      ><path data-fh="pausa-icono" d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg
+    >
+  </button>
 </section>
+
+<style is:global>
+  .hero {
+    --boleto: clamp(9rem, 13.5vw, 15rem);
+    --piso: calc(var(--boleto) * 0.72 + 5.6vw);
+  }
+  .hero .luz {
+    background:
+      radial-gradient(42rem 38rem at 68% 46%, rgb(154 53 39 / 0.5), transparent 70%),
+      radial-gradient(34rem 30rem at 92% 80%, rgb(44 70 105 / 0.55), transparent 70%);
+  }
+  .hero .titular {
+    font-size: min(clamp(3.1rem, 6vw, 6.4rem), 11.5svh);
+    line-height: 0.93;
+    text-wrap: balance;
+  }
+
+  /* Oferta: el botón es un boleto con talón. La máscara recorta, así que el foco va en el enlace. */
+  .oferta {
+    border-radius: 1rem;
+    outline-offset: 4px;
+  }
+  .oferta:focus-visible {
+    outline: 3px solid var(--color-hueso);
+  }
+  .oferta-papel {
+    --corte: calc(100% - 4.25rem);
+    --muescas:
+      radial-gradient(circle 0.5rem at var(--corte) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle 0.5rem at var(--corte) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+    display: flex;
+    min-height: 4rem;
+    overflow: hidden;
+    color: var(--color-tinta);
+    background: var(--color-hueso);
+    border-radius: 0.8rem;
+    -webkit-mask: var(--muescas);
+    mask: var(--muescas);
+  }
+  .oferta-texto {
+    display: flex;
+    align-items: center;
+    padding: 0 1.4rem 0 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .oferta-talon {
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    font-size: 1.5rem;
+    color: #fff;
+    background: var(--color-poste-rojo);
+    border-left: 2px dashed var(--color-hueso);
+    transition: background-color 0.2s;
+  }
+  .oferta:hover .oferta-talon {
+    background: var(--color-ladrillo);
+  }
+
+  /* Escena */
+  .hero .escena {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    min-height: 19.5rem;
+    margin-top: 1.75rem;
+  }
+  .hero .silla {
+    position: absolute;
+    right: -9%;
+    bottom: 1rem;
+    width: auto;
+    height: 18rem;
+    max-width: none;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.6));
+  }
+  .celular-caja {
+    position: absolute;
+    top: 0;
+    left: 11%;
+    font-size: 0.7rem;
+    perspective: 1400px;
+  }
+  .celular-entra {
+    transform-style: preserve-3d;
+  }
+  .celular {
+    position: relative;
+    width: 18.5em;
+    height: 36.5em;
+    padding: 0.65em;
+    border-radius: 3em;
+    background: #0b0b0a;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.22),
+      0 3.5em 5em -1.5em rgb(0 0 0 / 0.85);
+    transform: rotateY(-13deg) rotateX(4deg) rotateZ(2.5deg);
+  }
+  .celular .pantalla {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2.4em;
+    background: var(--color-fondo);
+    color: var(--color-tinta);
+  }
+  .celular .isla {
+    position: absolute;
+    z-index: 5;
+    top: 0.6em;
+    left: 50%;
+    width: 5.2em;
+    height: 1.4em;
+    margin-left: -2.6em;
+    border-radius: 99px;
+    background: #0b0b0a;
+  }
+  .celular .vista {
+    padding: 3em 1.3em 0;
+  }
+  .persona {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.6em;
+    height: 2.6em;
+    margin-right: -0.35em;
+    border: 0.16em solid var(--color-fondo);
+    border-radius: 50%;
+    background: #d6d3cc;
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .persona-tu {
+    width: 3em;
+    height: 3em;
+    background: var(--color-poste-rojo);
+    color: #fff;
+  }
+  .poste {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-poste-rojo) 0 0.5em,
+      var(--color-hueso) 0.5em 1em,
+      var(--color-marino) 1em 1.5em,
+      var(--color-hueso) 1.5em 2em
+    );
+  }
+  .llamada {
+    position: absolute;
+    z-index: 4;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 1.4em 5em;
+    color: #fff;
+    background: var(--color-poste-rojo);
+    clip-path: circle(0% at 50% 45%);
+  }
+  .aviso {
+    position: absolute;
+    z-index: 6;
+    top: 3.1em;
+    left: -2.6em;
+    width: 17em;
+    padding: 0.9em 1.2em;
+    border-radius: 1.3em;
+    color: var(--color-hueso);
+    background: var(--color-marino);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.2),
+      0 1.6em 2.4em -0.6em rgb(0 0 0 / 0.6);
+    opacity: 0;
+  }
+
+  /* Tira de boletos */
+  .tira-caja {
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    bottom: 3.6vw;
+    left: 0;
+    height: calc(var(--boleto) * 0.72);
+    pointer-events: none;
+  }
+  .tira-inclina {
+    height: 100%;
+    transform: rotate(-2deg);
+    transform-origin: 100% 100%;
+  }
+  .tira {
+    position: absolute;
+    top: 0;
+    right: 7vw;
+    display: flex;
+    flex-direction: row-reverse;
+    height: 100%;
+    filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.5));
+  }
+  .papel {
+    position: relative;
+    flex: none;
+    width: var(--boleto);
+    height: 100%;
+    list-style: none;
+  }
+  .papel-cuerpo {
+    --r: calc(var(--boleto) * 0.045);
+    --muescas:
+      radial-gradient(circle var(--r) at 0 0, transparent 97%, #000) 0 0 / 51% 51% no-repeat,
+      radial-gradient(circle var(--r) at 100% 0, transparent 97%, #000) 100% 0 / 51% 51% no-repeat,
+      radial-gradient(circle var(--r) at 0 100%, transparent 97%, #000) 0 100% / 51% 51% no-repeat,
+      radial-gradient(circle var(--r) at 100% 100%, transparent 97%, #000) 100% 100% / 51% 51% no-repeat;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 0 12%;
+    color: var(--color-tinta);
+    background: var(--color-hueso);
+    -webkit-mask: var(--muescas);
+    mask: var(--muescas);
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
+  .papel-cuerpo::after {
+    content: "";
+    position: absolute;
+    inset: 12% auto 12% 0;
+    border-left: 2px dashed rgb(26 25 24 / 0.4);
+  }
+  .papel-estado,
+  .papel-nombre {
+    font-size: calc(var(--boleto) * 0.074);
+    line-height: 1.2;
+    color: var(--color-tenue);
+    white-space: nowrap;
+  }
+  .papel-numero {
+    font-family: var(--font-display);
+    font-size: calc(var(--boleto) * 0.36);
+    line-height: 0.95;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  .papel-tu .papel-cuerpo {
+    color: #fff;
+    background: var(--color-poste-rojo);
+  }
+  .papel-tu :is(.papel-estado, .papel-nombre) {
+    color: rgb(255 255 255 / 0.9);
+  }
+
+  .hero .pausa {
+    position: absolute;
+    z-index: 40;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 50%;
+    color: var(--color-hueso);
+    background: rgb(26 25 24 / 0.75);
+  }
+  .hero .pausa[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 63.99rem) {
+    .hero {
+      --boleto: max(6.2rem, 18vw);
+    }
+    .tira {
+      right: 3vw;
+    }
+    .papel-estado,
+    .papel-nombre {
+      font-size: max(0.7rem, calc(var(--boleto) * 0.074));
+    }
+    .tira-caja {
+      bottom: 1.6rem;
+    }
+    .hero .escena {
+      /* Termina a media tira, para que el celular salga de detrás y no asome por debajo. */
+      margin-bottom: calc(var(--boleto) * 0.36 + 1.6rem);
+      clip-path: inset(-10rem -10rem 0);
+    }
+    .hero .pausa {
+      bottom: calc(var(--boleto) * 0.72 + 3.2rem);
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .hero .escena {
+      min-height: 32rem;
+    }
+    .hero .silla {
+      right: 8%;
+      height: 28rem;
+    }
+    .celular-caja {
+      left: 14%;
+      font-size: 1rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      min-height: max(100svh, 40rem);
+    }
+    .hero .escena {
+      position: absolute;
+      inset: 0;
+      max-width: 90rem;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+    .celular-caja {
+      top: auto;
+      bottom: calc(var(--piso) * 0.42);
+      left: 51%;
+      font-size: clamp(0.82rem, 1.95svh, 1.3rem);
+    }
+    .hero .silla {
+      right: 1%;
+      bottom: calc(var(--piso) * 0.72);
+      height: min(62svh, 46vw);
+    }
+  }
+</style>

@@ -3,6 +3,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { EN_SILLA, ESTIMADO, TU_INICIAL, turnoHero } from "../lib/hero";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,7 +27,7 @@ export function iniciar() {
   lenis?.stop();
   cargar().then(() => {
     lenis?.start();
-    entradaHero();
+    entradaHero().then(filaHero);
     ScrollTrigger.refresh();
   });
   parallaxHero();
@@ -115,24 +116,158 @@ function cargar() {
 // --- Hero ------------------------------------------------------------------------------------
 
 function entradaHero() {
-  gsap
+  return gsap
     .timeline({ defaults: { ease: "expo.out" } })
-    .from('[data-hero="boleto"]', { opacity: 0, scale: 0.7, rotate: -8, duration: 1.6 }, 0)
-    .from('[data-hero="silla"]', { yPercent: 18, opacity: 0, scale: 0.9, filter: "blur(14px)", duration: 1.5 }, 0.1)
-    .from('[data-hero="palabra"] .letra', { yPercent: 110, opacity: 0, duration: 1.2, stagger: 0.07 }, 0.35)
-    .from('[data-hero="texto"]', { y: 30, opacity: 0, duration: 1, stagger: 0.1 }, 0.6)
-    .from('[data-hero="recortes"] > div > div', { y: 60, rotate: 0, opacity: 0, duration: 1.1, stagger: 0.12 }, 0.75)
-    .from('[data-hero="bajar"]', { opacity: 0, duration: 0.8 }, 1.1);
+    .from('[data-hero="tira"]', { xPercent: -110, duration: 1.7 }, 0)
+    .from('[data-hero="silla"]', { x: 80, opacity: 0, duration: 1.4 }, 0.25)
+    .from('[data-fh="celular"]', { yPercent: 60, rotateY: -40, rotateZ: 12, opacity: 0, duration: 1.5 }, 0.3)
+    .from('[data-hero="texto"]', { y: 34, opacity: 0, duration: 1, stagger: 0.09 }, 0.35)
+    .then();
 }
 
 function parallaxHero() {
   const hero = $("#hero");
   if (!hero) return;
   const t = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
-  gsap.to('[data-hero="silla"]', { yPercent: -14, scale: 1.06, ease: "none", scrollTrigger: t });
-  gsap.to('[data-hero="boleto"]', { yPercent: -40, rotate: 8, opacity: 0.3, ease: "none", scrollTrigger: t });
-  gsap.to('[data-hero="palabra"]', { yPercent: 35, opacity: 0, ease: "none", scrollTrigger: t });
-  gsap.to('[data-hero="recortes"]', { y: -120, ease: "none", scrollTrigger: t });
+  gsap.to('[data-hero="celular"]', { y: -90, ease: "none", scrollTrigger: t });
+  gsap.to('[data-hero="escena"]', { y: -30, ease: "none", scrollTrigger: t });
+}
+
+// La fila del hero: se arranca el boleto que terminó, la tira avanza un lugar hacia la silla y el
+// celular del cliente se actualiza. Cuando le toca, la historia sigue con el cliente que va cuarto.
+
+function filaHero() {
+  const hero = $("#hero");
+  const tira = $('[data-fh="tira"]');
+  if (!hero || !tira) return;
+  const fh = (nombre: string) => $(`[data-fh="${nombre}"]`, hero)!;
+  const personas = fh("personas");
+  let enSilla = EN_SILLA;
+  let tu = TU_INICIAL;
+
+  const rodar = (el: HTMLElement, texto: string) => {
+    if (el.textContent === texto) return;
+    gsap
+      .timeline()
+      .to(el, { yPercent: -60, opacity: 0, duration: 0.2, ease: "power2.in" })
+      .add(() => {
+        el.textContent = texto;
+      })
+      .fromTo(
+        el,
+        { yPercent: 60, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.5, ease: "back.out(1.8)", immediateRender: false },
+      );
+  };
+
+  const pintarTira = () => {
+    for (const li of $$<HTMLLIElement>(".papel", tira)) {
+      const n = Number(li.dataset.n);
+      li.classList.toggle("papel-tu", n === tu);
+      $("[data-estado]", li)!.textContent = n === enSilla ? "En silla" : n === tu ? "Tu turno" : "En fila";
+    }
+  };
+
+  const pintarCelular = () => {
+    const adelante = tu - enSilla - 1;
+    if (adelante < 0) return;
+    const yo = turnoHero(tu);
+    fh("saludo").textContent = adelante === 0 ? "¡Ya casi, ve acercándote!" : `Hola, ${yo.corto}. Vas`;
+    fh("donde").textContent = adelante === 0 ? "Eres el\nsiguiente" : "en la fila\nde Óscar";
+    fh("numero").textContent = yo.turno;
+    fh("llamada-numero").textContent = yo.turno;
+    rodar(fh("lugar"), String(adelante + 1));
+    rodar(fh("tiempo"), ESTIMADO[adelante]);
+    fh("poste").style.width = `${[92, 45, 30, 22][adelante]}%`;
+    const circulos = Array.from({ length: adelante }, (_, i) => {
+      const c = document.createElement("span");
+      c.className = "persona";
+      c.textContent = turnoHero(enSilla + 1 + i).inicial;
+      return c;
+    });
+    personas.replaceChildren(...circulos, personas.lastElementChild!);
+  };
+
+  const avanzar = () => {
+    const li = tira.firstElementChild as HTMLLIElement;
+    return gsap
+      .timeline()
+      .to(li, { rotate: 14, duration: 0.3, ease: "power2.out", transformOrigin: "0% 100%" })
+      .to(li, { y: 320, rotate: 48, opacity: 0, duration: 0.55, ease: "power2.in" })
+      .to(tira, { x: () => li.offsetWidth, duration: 0.8, ease: "power3.inOut" }, "-=0.3")
+      .add(() => {
+        // El boleto arrancado vuelve a entrar al final de la fila, ya fuera de la pantalla.
+        const t = turnoHero(Number((tira.lastElementChild as HTMLElement).dataset.n) + 1);
+        li.dataset.n = String(t.n);
+        $("[data-numero]", li)!.textContent = t.turno;
+        $("[data-nombre]", li)!.textContent = t.nombre;
+        gsap.set(li, { clearProps: "all" });
+        tira.append(li);
+        gsap.set(tira, { x: 0 });
+        enSilla++;
+        pintarTira();
+        pintarCelular();
+      });
+  };
+
+  // Corre solo si el hero se ve y el visitante no la pausó.
+  let corriendo = true;
+  let visible = true;
+  let pausada = false;
+  let escena: gsap.core.Timeline | undefined;
+
+  const paso = () => {
+    escena = gsap.timeline({ onComplete: paso, paused: !corriendo });
+    escena.add(avanzar(), 2.4);
+    const adelante = tu - enSilla - 2;
+    if (adelante === 1) {
+      escena
+        .fromTo(
+          fh("aviso"),
+          { y: -30, scale: 0.85, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.7)" },
+        )
+        .to(fh("aviso"), { y: -16, opacity: 0, duration: 0.35, ease: "power2.in" }, "+=2.4");
+    } else if (adelante < 0) {
+      const cerrada = "circle(0% at 50% 45%)";
+      escena
+        .fromTo(
+          fh("llamada"),
+          { clipPath: cerrada },
+          { clipPath: "circle(110% at 50% 45%)", duration: 0.7, ease: "power3.inOut" },
+        )
+        .add(() => {
+          // Detrás del «Te toca», el celular pasa a ser el del cliente que va cuarto.
+          tu = enSilla + 4;
+          pintarCelular();
+          // El número de la llamada sigue siendo el de quien acaba de pasar.
+          fh("llamada-numero").textContent = turnoHero(enSilla).turno;
+        }, "+=2.4")
+        .to(fh("llamada"), { clipPath: cerrada, duration: 0.6, ease: "power3.inOut" }, "+=0.8")
+        .add(() => {
+          fh("llamada-numero").textContent = turnoHero(tu).turno;
+          pintarTira();
+        });
+    }
+  };
+
+  const actualizar = () => {
+    corriendo = visible && !pausada;
+    escena?.paused(!corriendo);
+  };
+  const boton = fh("pausa") as HTMLButtonElement;
+  boton.hidden = false;
+  boton.addEventListener("click", () => {
+    pausada = !pausada;
+    boton.setAttribute("aria-label", pausada ? "Reanudar la animación de la fila" : "Pausar la animación de la fila");
+    fh("pausa-icono").setAttribute("d", pausada ? "M8 5v14l11-7z" : "M7 5h4v14H7zM13 5h4v14h-4z");
+    actualizar();
+  });
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    actualizar();
+  }).observe(hero);
+  paso();
 }
 
 // --- Barra: color según la sección de abajo y fondo al bajar ---------------------------------
